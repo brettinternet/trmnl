@@ -302,15 +302,21 @@ function parseHttpUrl(
   return parsed;
 }
 
-function readNumber(
+function readNumericValue(
   env: Record<string, string | undefined>,
   name: string,
   defaultValue: number,
 ): number {
   const value = trimmedValue(env, name);
-  if (value === undefined) return defaultValue;
+  return value === undefined ? defaultValue : Number(value);
+}
 
-  const parsed = Number(value);
+function readNumber(
+  env: Record<string, string | undefined>,
+  name: string,
+  defaultValue: number,
+): number {
+  const parsed = readNumericValue(env, name, defaultValue);
   if (!Number.isFinite(parsed) || parsed <= 0) {
     throw new Error(`${name} must be a finite positive number`);
   }
@@ -322,10 +328,7 @@ function readPositiveInteger(
   name: string,
   defaultValue: number,
 ): number {
-  const value = trimmedValue(env, name);
-  if (value === undefined) return defaultValue;
-
-  const parsed = Number(value);
+  const parsed = readNumericValue(env, name, defaultValue);
   if (!Number.isSafeInteger(parsed) || parsed <= 0) {
     throw new Error(`${name} must be a positive integer`);
   }
